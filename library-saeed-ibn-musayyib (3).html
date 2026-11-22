@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مكتبة مسجد سعيد بن المسيب</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12372A">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<!-- Firebase & Chart.js -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+
+<style>
+:root {
+  --bg-app: #f4f7f6;
+  --surface: #ffffff;
+  --primary: #12372A;
+  --primary-light: #436850;
+  --accent: #ADBC9F;
+  --gold: #D4AF37;
+  --gold-light: #FBF6EE;
+  --text-main: #1b2e25;
+  --text-muted: #617A55;
+  --border: #e2ebd8;
+  --danger: #C70039;
+  --success: #2E7D32;
+  --shadow-sm: 0 4px 20px rgba(18, 55, 42, 0.05);
+  --shadow-md: 0 8px 30px rgba(18, 55, 42, 0.08);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-family: 'Cairo', sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(135deg, #0A261B 0%, #12372A 100%);
+  color: #ffffff;
+  padding: 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  box-shadow: 0 4px 15px rgba(10, 38, 27, 0.15);
+  border-bottom: 3px solid var(--gold);
+}
+header .brand-title { display: flex; flex-direction: column; }
+header h1 { font: 700 18px/1.2 'Amiri', serif; margin: 0; color: #F4F6FF; }
+header p { margin: 2px 0 0; opacity: 0.85; font-size: 11px; color: var(--accent); }
+
+.role-switcher {
+  display: flex; gap: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px; border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.role-btn {
+  background: none; border: 0; color: #fff;
+  padding: 5px 12px; border-radius: 99px;
+  font: 700 11px 'Cairo', sans-serif;
+  cursor: pointer; transition: all 0.3s ease;
+}
+.role-btn.active { background: var(--gold); color: #12372A; box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3); }
+
+nav {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  background: #ffffff; border-bottom: 1px solid var(--border);
+  padding: 8px 14px; position: sticky; top: 0; z-index: 10;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+nav button {
+  background: #f8faf7; border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px;
+  font: 600 12px 'Cairo', sans-serif; color: var(--primary);
+  cursor: pointer; transition: all 0.2s ease;
+}
+nav button:hover { background: #edf3ec; }
+nav button.on { background: var(--primary); color: #ffffff; border-color: var(--primary); font-weight: 700; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 16px 12px 40px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-right: 5px solid var(--gold); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+}
+.card-hero {
+  background: linear-gradient(135deg, #12372A 0%, #436850 100%);
+  color: #ffffff; border-right: 5px solid var(--gold);
+  border-top: none; border-left: none; border-bottom: none;
+}
+.card-hero h3, .card-hero p { color: #ffffff !important; }
+
+h2 { font: 700 17px 'Amiri', serif; margin: 0 0 12px; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+h3 { font-size: 14px; }
+.em { color: var(--text-muted); font-size: 13px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-main); font-weight: 700; gap: 4px; flex: 1 1 180px; }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="password"], input[type="file"], select, textarea {
+  font: 500 13px 'Cairo', sans-serif !important;
+  padding: 8px 10px !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 8px !important;
+  background-color: #fbfcfb !important;
+  color: var(--text-main) !important;
+  width: 100% !important;
+}
+input:focus, select:focus, textarea:focus { outline: none !important; border-color: var(--gold) !important; background-color: #ffffff !important; }
+textarea { min-height: 80px; direction: rtl; }
+
+button.b {
+  background: var(--primary); color: #ffffff; border: 0;
+  border-radius: 8px; padding: 10px 16px;
+  font: 700 13px 'Cairo', sans-serif; cursor: pointer; transition: all 0.2s ease;
+}
+button.b:hover { background: #0A261B; }
+button.b.s { background: none; color: var(--primary); border: 1.5px solid var(--primary); }
+button.b.d { background: none; color: var(--danger); border: 1.5px solid var(--danger); }
+button.b.z { padding: 5px 10px; font-size: 11px; }
+
+.kp { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.kp div { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; border-right: 4px solid var(--gold); }
+.kp b { display: block; font: 700 22px 'Amiri', serif; color: var(--primary); }
+.kp span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+.chart-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+
+.tw { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--primary); font-weight: 700; background: #f0f5f1; }
+tr:hover td { background: #f8faf8; }
+tr.row-av td { background: #f6fbf6; }
+tr.row-out td { background: #fff6f6; }
+.tg { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.tg.ok { color: var(--success); background: #edf7ed; border: 1px solid #b9dcbb; }
+.tg.bd { color: var(--danger); background: #fdeded; border: 1px solid #f0b8c4; }
+
+#toast {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: var(--primary); color: #fff; padding: 8px 18px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; display: none; z-index: 120; border: 1px solid var(--gold);
+}
+
+.status-indicator { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; font-weight: bold; font-size: 12px; }
+.status-open { background: #edf7ed; color: #1e4620; }
+.status-closed { background: #fdeded; color: #5c0011; }
+.light-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-green { background: #2e7d32; }
+.dot-red { background: #c70039; }
+
+.gate-overlay { background: #ffffff; border: 2px solid var(--gold); border-radius: 14px; padding: 24px 16px; text-align: center; }
+
+.gentle-alert { background: var(--gold-light); border-right: 4px solid var(--gold); padding: 12px 14px; border-radius: 8px; color: #594100; margin-bottom: 14px; font-size: 13px; }
+
+.badge-tag { display: inline-block; background: var(--gold); color: #12372A; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+
+.featured-card { background: #fffcf4; border-right: 4px solid var(--gold); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.reflection-card { background: #f0f5f1; border-right: 4px solid var(--primary); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+
+/* فلتر الكتب */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip {
+  border: 1.5px solid var(--border); background: #fff; color: var(--primary);
+  border-radius: 99px; padding: 6px 14px; font: 700 12px 'Cairo', sans-serif; cursor: pointer;
+}
+.chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.chip.av.on { background: var(--success); border-color: var(--success); }
+.chip.out.on { background: var(--danger); border-color: var(--danger); }
+
+.chip-tag { display: inline-flex; align-items: center; gap: 6px; background: #f0f5f1; border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; font-size: 12px; margin: 3px; }
+.chip-tag.custom { background: #fffcf4; border-color: var(--gold); }
+.chip-tag button { background: none; border: 0; color: var(--danger); cursor: pointer; font-weight: 900; padding: 0; }
+
+.pdf-box { background: #f8faf8; border: 1px dashed var(--primary-light); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+
+/* النوافذ */
+.overlay {
+  position: fixed; inset: 0; background: rgba(10, 38, 27, 0.55);
+  display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+}
+.modal {
+  background: #fff; border-radius: 14px; border-top: 5px solid var(--gold);
+  padding: 20px; width: 100%; max-width: 400px; box-shadow: var(--shadow-md);
+}
+.modal h3 { margin: 0 0 10px; color: var(--primary); font-size: 16px; }
+.notice-item { background: var(--gold-light); border-right: 4px solid var(--gold); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+
+/* ========== مشهد الافتتاح: المصباح وبوابة المكتبة ========== */
+#intro {
+  position: fixed; inset: 0; z-index: 200; display: none; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #1a2a22 0%, #060d0a 70%);
+  transition: opacity 1s ease, transform 1.2s ease;
+  font-family: 'Cairo', sans-serif;
+}
+#intro.fade { opacity: 0; transform: scale(1.35); pointer-events: none; }
+
+.in-scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5vh; }
+
+.in-shelf { position: absolute; top: 0; bottom: 0; width: 24%; display: flex; flex-direction: column; justify-content: space-evenly; padding: 4vh 6px; background: linear-gradient(90deg, #2b1a0e, #3d2512, #2b1a0e); box-shadow: inset 0 0 40px rgba(0,0,0,.7); }
+.in-shelf.left { left: 0; border-right: 6px solid #1a0f07; }
+.in-shelf.right { right: 0; border-left: 6px solid #1a0f07; }
+.in-shelf .sr { height: 15%; display: flex; align-items: flex-end; gap: 2px; border-bottom: 5px solid #6b4423; padding: 0 3px; overflow: hidden; }
+.in-shelf .bk { border-radius: 2px 2px 0 0; flex: 0 0 auto; box-shadow: inset -2px 0 3px rgba(0,0,0,.35), inset 1px 0 1px rgba(255,255,255,.12); }
+
+.in-title { text-align: center; color: #f4e7b8; margin-bottom: 2.5vh; opacity: 0; transform: translateY(14px); transition: all 1.2s ease; padding: 0 8px; z-index: 2; }
+.in-title.show { opacity: 1; transform: none; }
+.in-title .mosque { font-size: 30px; filter: drop-shadow(0 0 12px #d4af37); }
+.in-title h1 { font: 700 clamp(22px, 6.2vw, 40px)/1.25 'Amiri', serif; margin: 2px 0 4px; color: #ffe9a8; text-shadow: 0 0 18px rgba(212,175,55,.75), 0 2px 0 #7a5a14; }
+.in-title p { margin: 0; font: 700 clamp(12px, 3.3vw, 16px) 'Amiri', serif; color: #cfd9c2; }
+
+.in-gate { position: relative; width: min(230px, 46vw); height: min(300px, 36vh); perspective: 900px; z-index: 2; filter: drop-shadow(0 0 22px rgba(212,175,55,.35)); }
+.in-gate .frame { position: absolute; inset: -10px -10px 0; border: 8px solid #b8962e; border-bottom: 0; border-radius: 999px 999px 0 0; background: linear-gradient(#d4af37, #8a6d1f); }
+.in-gate .inside { position: absolute; inset: 0; border-radius: 999px 999px 0 0; background: radial-gradient(ellipse at 50% 60%, #fff3c4 0%, #f0c95a 35%, #8a5d12 100%); overflow: hidden; }
+.in-gate .inside::after { content: '📚'; position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); font-size: 54px; opacity: .85; }
+.in-gate .door { position: absolute; top: 0; bottom: 0; width: 50%; background:
+   repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 3px, transparent 3px 9px),
+   linear-gradient(135deg, #5a3a1c, #3a230f);
+  border: 2px solid #2a190a; transition: transform 1.3s cubic-bezier(.6,.05,.3,1); backface-visibility: hidden; }
+.in-gate .door::after { content: '✦'; position: absolute; top: 48%; color: #d4af37; font-size: 18px; }
+.in-gate .dl { left: 0; border-radius: 999px 0 0 0; transform-origin: left center; }
+.in-gate .dl::after { right: 8px; }
+.in-gate .dr { right: 0; border-radius: 0 999px 0 0; transform-origin: right center; }
+.in-gate .dr::after { left: 8px; }
+.in-gate.open .dl { transform: rotateY(-110deg); }
+.in-gate.open .dr { transform: rotateY(110deg); }
+
+#inDark { position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(circle at 50% 14%, rgba(0,0,0,0) 0, rgba(0,0,0,0) var(--r, 0px), rgba(1,5,3,.97) calc(var(--r, 0px) + 240px)); }
+
+.in-lamp { position: absolute; top: 0; left: 50%; margin-left: -55px; width: 110px; z-index: 5; cursor: pointer; transform-origin: 50% 0; animation: sway 4.5s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.in-lamp svg { width: 100%; display: block; transition: filter .8s ease; filter: drop-shadow(0 0 6px rgba(212,175,55,.25)); }
+.in-lamp .glass { fill: #2e2e26; transition: fill .8s ease; }
+.in-lamp.on svg { filter: drop-shadow(0 0 22px #ffcf5a) drop-shadow(0 0 70px #d4af37); }
+.in-lamp.on .glass { fill: #ffe49a; animation: flick 2.4s infinite; }
+.in-lamp.pull svg { transform: translateY(12px); transition: transform .12s; }
+@keyframes sway { 0%,100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes flick { 0%,100% { opacity: 1; } 45% { opacity: .88; } 50% { opacity: 1; } 70% { opacity: .93; } }
+
+.in-hint { position: absolute; z-index: 6; top: 36%; left: 0; right: 0; text-align: center; color: #e9d9a0; font: 700 15px 'Cairo', sans-serif; animation: pulse 1.8s ease-in-out infinite; pointer-events: none; text-shadow: 0 0 10px rgba(0,0,0,.8); }
+@keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+#inEnter { position: absolute; z-index: 7; bottom: 3.5vh; left: 50%; transform: translateX(-50%) scale(.8); opacity: 0; pointer-events: none;
+  background: linear-gradient(135deg, #f6d56a, #d4af37 50%, #a47c12); color: #12372A; border: 0; border-radius: 99px; padding: 12px 34px;
+  font: 900 16px 'Cairo', sans-serif; cursor: pointer; box-shadow: 0 0 26px rgba(212,175,55,.65); transition: all .8s ease; }
+#inEnter.show { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; animation: glowbtn 2s ease-in-out infinite; }
+@keyframes glowbtn { 0%,100% { box-shadow: 0 0 18px rgba(212,175,55,.5); } 50% { box-shadow: 0 0 40px rgba(255,214,90,.95); } }
+
+#inSkip { position: absolute; z-index: 8; top: 10px; left: 10px; background: rgba(255,255,255,.08); color: #cdd8c6; border: 1px solid rgba(255,255,255,.18); border-radius: 99px; padding: 4px 12px; font: 600 11px 'Cairo', sans-serif; cursor: pointer; }
+
+#inDust { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 2s ease; }
+#inDust.on { opacity: 1; }
+#inDust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #ffe49a; box-shadow: 0 0 6px #ffd45c; animation: floaty linear infinite; }
+@keyframes floaty { 0% { transform: translateY(0) translateX(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-70vh) translateX(24px); opacity: 0; } }
+
+#inVoiceNote { position: absolute; z-index: 8; left: 12px; right: 12px; bottom: 80px; display: none; text-align: center; background: rgba(0,0,0,.6); color: #ffe9a8; border: 1px solid rgba(212,175,55,.5); border-radius: 10px; padding: 8px 12px; font: 600 12px 'Cairo', sans-serif; }
+#inSound { position: absolute; z-index: 8; top: 10px; right: 10px; background: rgba(255,255,255,.08); color: #ffe9a8; border: 1px solid rgba(255,255,255,.18); border-radius: 99px; width: 34px; height: 34px; font-size: 15px; cursor: pointer; display: none; }
+#intro.lit #inSound { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-title">
+    <h1>🕌 مكتبة مسجد سعيد بن المسيب</h1>
+    <p id="hdrSub">الإقامات الجامعية</p>
+  </div>
+  <div class="role-switcher">
+    <button class="role-btn active" id="btn-student-view" onclick="switchMode('student')">👨‍🎓 بوابة الطالب</button>
+    <button class="role-btn" id="btn-admin-view" onclick="switchMode('admin')">🔒 بوابة المشرفين</button>
+  </div>
+</header>
+
+<nav id="nv"></nav>
+<main id="v"></main>
+<div id="toast"></div>
+
+<!-- مشهد الافتتاح -->
+<div id="intro">
+  <div class="in-scene">
+    <div class="in-shelf left" id="shL"></div>
+    <div class="in-shelf right" id="shR"></div>
+    <div class="in-title" id="inTitle">
+      <div class="mosque">🕌</div>
+      <h1>مكتبة مسجد سعيد بن المسيب</h1>
+      <p>﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾</p>
+    </div>
+    <div class="in-gate" id="inGate">
+      <div class="frame"></div>
+      <div class="inside"></div>
+      <div class="door dl"></div>
+      <div class="door dr"></div>
+    </div>
+  </div>
+  <div id="inDark"></div>
+  <div id="inDust"></div>
+  <div class="in-lamp" id="inLamp" onclick="lightLamp()" title="اضغط لإضاءة المصباح">
+    <svg viewBox="0 0 120 245" xmlns="http://www.w3.org/2000/svg">
+      <line x1="60" y1="0" x2="60" y2="62" stroke="#b8962e" stroke-width="3"/>
+      <circle cx="60" cy="66" r="6" fill="none" stroke="#b8962e" stroke-width="3"/>
+      <path d="M38 82 Q60 56 82 82 Z" fill="#b8962e"/>
+      <rect x="34" y="80" width="52" height="8" rx="3" fill="#8a6d1f"/>
+      <path class="glass" d="M38 88 H82 L88 150 Q60 164 32 150 Z"/>
+      <path d="M60 88 V158 M49 88 L46 156 M71 88 L74 156" stroke="#8a6d1f" stroke-width="2" fill="none"/>
+      <rect x="32" y="150" width="56" height="8" rx="3" fill="#8a6d1f"/>
+      <path d="M44 158 L60 190 L76 158 Z" fill="#b8962e"/>
+      <circle cx="60" cy="194" r="5" fill="#d4af37"/>
+      <line x1="60" y1="199" x2="60" y2="232" stroke="#d9c27a" stroke-width="1.5"/>
+      <circle cx="60" cy="237" r="5" fill="#d4af37"/>
+    </svg>
+  </div>
+  <div class="in-hint" id="inHint">💡 اضغط على المصباح لتضيء المكتبة</div>
+  <button id="inEnter" onclick="enterLibrary()">ادخل المكتبة 🚪</button>
+  <div id="inVoiceNote"></div>
+  <button id="inSound" onclick="speakWelcome()" title="إعادة الصوت">🔊</button>
+  <button id="inSkip" onclick="skipIntro()">تخطي ⏭</button>
+</div>
+
+<!-- نافذة كلمة سر المشرفين (نجوم) -->
+<div class="overlay" id="pwModal">
+  <div class="modal">
+    <h3>🔒 دخول المشرفين</h3>
+    <label>كلمة السر الإدارية
+      <input type="password" id="pwInput" autocomplete="off" placeholder="••••••••" onkeydown="if(event.key==='Enter')confirmAdminPass()">
+    </label>
+    <p id="pwErr" style="display:none; color:var(--danger); font-size:12px; margin:8px 0 0;">❌ كلمة السر خاطئة!</p>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="b" onclick="confirmAdminPass()">دخول</button>
+      <button class="b s" onclick="closeAdminPass()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إشعارات الطالب -->
+<div class="overlay" id="noticeModal">
+  <div class="modal">
+    <h3>🔔 إشعارات المكتبة</h3>
+    <div id="noticeBody"></div>
+    <div style="margin-top:12px;"><button class="b" onclick="closeNotice()">حسناً، فهمت</button></div>
+  </div>
+</div>
+
+<script>
+let db = null;
+try {
+  const firebaseConfig = {
+    apiKey: "AIzaSyCK8es0ysFJ5IP9IhsEPT4yWUTD-K1UWiw",
+    authDomain: "project-1011d907-4868-4204-a40.firebaseapp.com",
+    projectId: "project-1011d907-4868-4204-a40",
+    storageBucket: "project-1011d907-4868-4204-a40.appspot.com",
+    messagingSenderId: "sender-id",
+    appId: "app-id"
+  };
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  db = firebase.firestore();
+} catch (e) {
+  console.warn("Firebase offline mode active.", e);
+}
+
+const AUTH_PASS = "mossala1500";
+const DAYS_LIST = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+/* الإقامات الجامعية */
+const RESIDENCES = ['الإقامة الجامعية محجوبي محمد', 'الإقامة الجامعية كحلاوي العيد', 'الإقامة الجامعية مزيان عبد المجيد'];
+
+/* تصنيف ديوي العشري (مع جعل الدين = الدين الإسلامي) */
+const DEWEY = [
+  ['000', 'المعارف العامة والمراجع'],
+  ['100', 'الفلسفة وعلم النفس والمنطق'],
+  ['200', 'الدين الإسلامي'],
+  ['300', 'العلوم الاجتماعية'],
+  ['400', 'اللغات واللسانيات'],
+  ['500', 'العلوم الطبيعية والدقيقة'],
+  ['600', 'العلوم التطبيقية والتكنولوجيا'],
+  ['700', 'الفنون والرياضة'],
+  ['800', 'الأدب'],
+  ['900', 'التاريخ والجغرافيا والتراجم']
+];
+const dewLabel = c => { const d = DEWEY.find(x => x[0] === c); return d ? d[0] + ' - ' + d[1] : (c || 'غير مصنف'); };
+
+/* الفروع الافتراضية لكل صنف (يمكن للمشرف إضافة فروع يدوياً) */
+const DEFAULT_BRANCHES = {
+  '000': ['010 الببليوغرافيا', '020 علم المكتبات', '030 الموسوعات', '050 الدوريات'],
+  '100': ['110 الفلسفة', '150 علم النفس', '160 المنطق', '170 الأخلاق'],
+  '200': ['210 العقيدة والتوحيد', '220 القرآن وعلومه والتفسير', '230 الحديث وعلومه', '240 الفقه وأصوله', '250 الآداب والتزكية والسلوك', '260 السيرة النبوية والشمائل', '270 التاريخ الإسلامي والتراجم', '280 الفرق والمذاهب', '290 الدعوة والأديان المقارنة'],
+  '300': ['320 السياسة', '330 الاقتصاد', '340 القانون', '370 التربية والتعليم', '390 العادات والمجتمع'],
+  '400': ['410 اللسانيات', '411 النحو والصرف', '412 البلاغة', '490 اللغات الأجنبية'],
+  '500': ['510 الرياضيات', '530 الفيزياء', '540 الكيمياء', '550 علوم الأرض', '570 الأحياء'],
+  '600': ['610 الطب والصحة', '620 الهندسة والتقنية', '640 الاقتصاد المنزلي', '650 الإدارة والأعمال'],
+  '700': ['710 العمارة والتخطيط', '740 الخط والرسم', '790 الرياضة والترفيه'],
+  '800': ['810 الشعر', '820 النثر والقصة', '830 المسرح', '850 الأدب الإسلامي'],
+  '900': ['910 الجغرافيا والرحلات', '920 التراجم والسير', '930 التاريخ القديم', '950 التاريخ الحديث والمعاصر']
+};
+
+/* تحويل التصنيفات القديمة إلى ديوي */
+const OLD_MAP = {
+  'عقيدة': ['200', '210 العقيدة والتوحيد'],
+  'فقه وأصوله': ['200', '240 الفقه وأصوله'],
+  'تفسير وعلوم القرآن': ['200', '220 القرآن وعلومه والتفسير'],
+  'حديث وعلومه': ['200', '230 الحديث وعلومه'],
+  'سيرة وتاريخ': ['200', '260 السيرة النبوية والشمائل'],
+  'فكر وثقافة': ['100', ''],
+  'لغة وأدب': ['800', ''],
+  'علوم ومعارف': ['500', ''],
+  'تربية وتنمية': ['300', '370 التربية والتعليم'],
+  'أخرى': ['000', '']
+};
+
+let currentMode = 'student';
+let currentUser = JSON.parse(localStorage.getItem('mosque_student') || 'null');
+
+let S = JSON.parse(localStorage.getItem('mosque_state') || JSON.stringify({
+  books: [
+    {id: 'b1', t: 'رياض الصالحين', a: 'الإمام النووي', c: '200', br: '230 الحديث وعلومه', s: 'الرف الأول'},
+    {id: 'b2', t: 'التفسير الميسر', a: 'نخبة من العلماء', c: '200', br: '220 القرآن وعلومه والتفسير', s: 'الرف الثاني'},
+    {id: 'b3', t: 'الرحيق المختوم', a: 'صفي الرحمن المباركفوري', c: '200', br: '260 السيرة النبوية والشمائل', s: 'الرف الثالث'}
+  ],
+  loans: [],
+  students: [],
+  shop: [{id: 'sh1', title: 'حصن المسلم (نسخة جيب)', price: 150, qty: 20}],
+  shopOrders: [],
+  exchangeBooks: [],
+  bookThoughts: [],
+  quizAnswers: [],
+  weeklyWinner: null,
+  featuredBook: {title: 'رياض الصالحين', author: 'الإمام النووي', desc: 'كتاب جامع لأبواب الخير والآداب والأذكار.'},
+  weeklyReflection: {
+    quranVerse: '﴿ وَاصْبِرْ نَفْسَكَ مَعَ الَّذِينَ يَدْعُونَ رَبَّهُم بِالْغَدَاةِ وَالْعَشِيِّ يُرِيدُونَ وَجْهَهُ ﴾ [الكهف: 28]',
+    hadith: '«مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ» [رواه مسلم]',
+    explanation: 'توجيه رباني ونبوي كريم بفضل مجالس الذكر والعلم وصحبة أهل الخير والطلب.',
+    fiqhQuestion: 'ما حكم صلاة الجماعة في حق المقيم والمسافر، وما أدلة الوجوب؟'
+  },
+  schedule: {'الأحد': 'عبد الله', 'الإثنين': 'يوسف', 'الثلاثاء': 'أمين', 'الأربعاء': 'محمد', 'الخميس': 'إبراهيم', 'الجمعة': 'عثمان', 'السبت': 'بلال'},
+  status: { isOpen: true },
+  reports: [],
+  maintenance: [],
+  wishes: [],
+  branches: [],
+  files: []
+}));
+if (!S.branches) S.branches = [];
+if (!S.files) S.files = [];
+
+function normalizeBooks() {
+  (S.books || []).forEach(b => {
+    if (!/^\d{3}$/.test(b.c || '')) {
+      const m = OLD_MAP[b.c];
+      if (m) { b.c = m[0]; if (!b.br) b.br = m[1]; }
+      else { b.c = '000'; }
+    }
+    if (b.br === undefined) b.br = '';
+  });
+}
+normalizeBooks();
+
+function saveLocalState() {
+  try { localStorage.setItem('mosque_state', JSON.stringify(S)); }
+  catch (e) { console.warn('localStorage full', e); }
+}
+
+/* ---------- دخول المشرفين بكلمة سر مخفية (نجوم) ---------- */
+function switchMode(mode) {
+  if (mode === 'admin') {
+    if (currentMode === 'admin') return;
+    askAdminPass();
+    return;
+  }
+  currentMode = 'student';
+  $('#btn-student-view').classList.add('active');
+  $('#btn-admin-view').classList.remove('active');
+  toast("تم الانتقال إلى بوابة الطالب العامة");
+  go('st_home');
+}
+function askAdminPass() {
+  $('#pwErr').style.display = 'none';
+  $('#pwInput').value = '';
+  $('#pwModal').style.display = 'flex';
+  setTimeout(() => $('#pwInput').focus(), 50);
+}
+function closeAdminPass() {
+  $('#pwModal').style.display = 'none';
+  $('#pwInput').value = '';
+}
+function confirmAdminPass() {
+  if ($('#pwInput').value !== AUTH_PASS) {
+    $('#pwErr').style.display = 'block';
+    $('#pwInput').value = '';
+    $('#pwInput').focus();
+    return;
+  }
+  closeAdminPass();
+  currentMode = 'admin';
+  $('#btn-admin-view').classList.add('active');
+  $('#btn-student-view').classList.remove('active');
+  toast("تم الانتقال إلى بوابة المشرفين");
+  go('ad_dash');
+}
+
+async function put(c, o) {
+  if (!S[c]) S[c] = [];
+  const idx = S[c].findIndex(x => x.id === o.id);
+  if (idx >= 0) S[c][idx] = o;
+  else S[c].push(o);
+  saveLocalState();
+  go(T);
+  if (db) { try { await db.collection(c).doc(o.id).set(o); } catch (e) {} }
+  return true;
+}
+
+async function rm(c, id) {
+  if (S[c]) S[c] = S[c].filter(x => x.id !== id);
+  saveLocalState();
+  go(T);
+  if (db) { try { await db.collection(c).doc(id).delete(); } catch (e) {} }
+  return true;
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function calcRemainingDays(dueDateStr) {
+  if (!dueDateStr) return { text: 'غير محدد', days: 0, isLate: false };
+  const d1 = new Date(today());
+  const d2 = new Date(dueDateStr);
+  const diffDays = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return { text: `متأخر بـ ${Math.abs(diffDays)} يوم`, days: Math.abs(diffDays), isLate: true };
+  if (diffDays === 0) return { text: 'اليوم هو آخر موعد للإرجاع', days: 0, isLate: false };
+  return { text: `متبقي ${diffDays} يوم`, days: diffDays, isLate: false };
+}
+
+let tt;
+const toast = m => { const t = $('#toast'); if (!t) return; t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2500); };
+
+const STUDENT_TABS = [
+  ['st_home', '🏠 الرئيسية'],
+  ['st_reflection', '✨ الإضاءة والمسابقة'],
+  ['st_search', '🔍 تصفح الكتب'],
+  ['st_exchange', '🔄 تبادل الغرف'],
+  ['st_shop', '🛒 ركن الشراء'],
+  ['st_rules', '📜 النظام الداخلي'],
+  ['st_profile', '👤 حسابي'],
+  ['st_wish', '💡 اقتراح كتاب'],
+  ['st_report', '🔒 إبلاغ سري']
+];
+
+const ADMIN_TABS = [
+  ['ad_dash', '📊 الإحصائيات العامة'],
+  ['ad_schedule', '📅 جدول المداومات'],
+  ['ad_quiz', '🏆 إدارة المسابقة'],
+  ['ad_books', '📚 إدارة الكتب'],
+  ['ad_branches', '🌿 فروع التصنيف'],
+  ['ad_files', '📄 ملفات PDF'],
+  ['ad_loans', '🔄 سجل الإعارات'],
+  ['ad_students', '👥 الطلاب المسجلين'],
+  ['ad_shoporders', '🛍️ طلبات الشراء'],
+  ['ad_exchange', '🔄 متابعة التبادل'],
+  ['ad_shop', '🛒 إدارة البيع'],
+  ['ad_maint', '🛠️ سجل الصيانة'],
+  ['ad_reports', '🔒 البلاغات السرية']
+];
+
+let T = 'st_home';
+const openLoan = b => (S.loans || []).filter(l => !l.r).find(l => l.b === b.id);
+const status = b => openLoan(b) ? 'معار' : 'متاح';
+const bt = id => ((S.books || []).find(x => x.id === id) || {}).t || '(محذوف)';
+
+/* ---------- الفروع ---------- */
+function getBranches(code) {
+  const def = DEFAULT_BRANCHES[code] || [];
+  const custom = (S.branches || []).filter(b => b.parent === code).map(b => b.name);
+  return [...def, ...custom.filter(n => !def.includes(n))];
+}
+function branchOptions(code, selected) {
+  const list = getBranches(code);
+  return `<option value="">— بدون فرع —</option>` + list.map(n => `<option ${n === selected ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+function refreshBranchSelect(catId, brId) {
+  const code = $('#' + catId).value;
+  $('#' + brId).innerHTML = branchOptions(code, '');
+}
+
+/* ---------- ملفات PDF ---------- */
+const getFile = k => (S.files || []).find(f => f.id === k);
+
+function fileToDataURL(f) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(f);
+  });
+}
+
+async function uploadPdf(key, inputId) {
+  const inp = $('#' + inputId);
+  const f = inp && inp.files[0];
+  if (!f) { alert("اختر ملف PDF أولاً"); return; }
+  if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) { alert("الملف يجب أن يكون بصيغة PDF"); return; }
+  toast("جاري رفع الملف...");
+  let url = null;
+
+  // المحاولة الأولى: Firebase Storage
+  if (db) {
+    try {
+      const ref = firebase.storage().ref('pdfs/' + key + '_' + Date.now() + '.pdf');
+      const up = ref.put(f);
+      await Promise.race([up, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000))]);
+      url = await ref.getDownloadURL();
+    } catch (e) { url = null; }
+  }
+
+  // البديل: حفظ مباشر (للملفات الصغيرة فقط)
+  if (!url) {
+    if (f.size > 700 * 1024) {
+      alert("تعذر الرفع إلى التخزين السحابي، والملف أكبر من 700KB للحفظ المباشر.\nتأكد من تفعيل Firebase Storage وقواعده، أو قلّل حجم الملف.");
+      return;
+    }
+    url = await fileToDataURL(f);
+  }
+
+  await put('files', { id: key, name: f.name, url, date: today(), ver: Date.now() });
+  toast("تم حفظ الملف ✓");
+}
+
+function dataURLtoBlobUrl(d) {
+  const parts = d.split(',');
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+}
+function openPdf(key) {
+  const f = getFile(key);
+  if (!f) { alert("لا يوجد ملف متاح"); return; }
+  const u = f.url.startsWith('data:') ? dataURLtoBlobUrl(f.url) : f.url;
+  window.open(u, '_blank');
+}
+function deletePdf(key) {
+  if (confirm("هل تريد حذف هذا الملف؟")) rm('files', key);
+}
+
+/* ---------- الإشعارات للطالب ---------- */
+let noticeOpen = false;
+let pendingNotice = [];
+function checkNotices() {
+  if (currentMode !== 'student' || !currentUser || !currentUser.res || noticeOpen) return;
+  const items = [];
+  const bp = getFile('booksPdf'), ru = getFile('rules');
+  if (bp && localStorage.getItem('seen_booksPdf') !== String(bp.ver)) {
+    items.push({ k: 'seen_booksPdf', v: bp.ver, html: `📄 تم تحديث <b>قائمة الكتب المتوفرة</b> بالمكتبة. <button class="b z" onclick="openPdf('booksPdf')">فتح القائمة</button>` });
+  }
+  if (ru && localStorage.getItem('seen_rules') !== String(ru.ver)) {
+    items.push({ k: 'seen_rules', v: ru.ver, html: `📜 تم نشر/تحديث <b>النظام الداخلي</b>. <button class="b z" onclick="openPdf('rules')">قراءة النظام</button>` });
+  }
+  if (!items.length) return;
+  pendingNotice = items;
+  $('#noticeBody').innerHTML = items.map(i => `<div class="notice-item">${i.html}</div>`).join('');
+  $('#noticeModal').style.display = 'flex';
+  noticeOpen = true;
+}
+function closeNotice() {
+  pendingNotice.forEach(i => localStorage.setItem(i.k, String(i.v)));
+  pendingNotice = [];
+  $('#noticeModal').style.display = 'none';
+  noticeOpen = false;
+}
+
+/* ---------- الرسوم ---------- */
+let chartLoading = false;
+function ensureChart(cb) {
+  if (typeof Chart !== 'undefined') { cb(); return; }
+  if (chartLoading) { setTimeout(() => ensureChart(cb), 400); return; }
+  chartLoading = true;
+  const sc = document.createElement('script');
+  sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+  sc.onload = () => { chartLoading = false; cb(); };
+  sc.onerror = () => { chartLoading = false; };
+  document.head.appendChild(sc);
+}
+function renderCharts() {
+  ensureChart(() => setTimeout(() => {
+    const catCanvas = $('#catChart');
+    if (catCanvas) {
+      const counts = DEWEY.map(d => (S.books || []).filter(b => b.c === d[0]).length);
+      new Chart(catCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: DEWEY.map(d => d[0] + ' ' + d[1]),
+          datasets: [{ data: counts, backgroundColor: ['#12372A', '#D4AF37', '#436850', '#C70039', '#5B6A62', '#3B7A57', '#9B59B6', '#7F8C8D', '#2ECC71', '#F1C40F'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+    const mainCanvas = $('#mainChart');
+    if (mainCanvas) {
+      const total = (S.books || []).length;
+      const out = (S.loans || []).filter(l => !l.r).length;
+      new Chart(mainCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['إجمالي الكتب', 'متاحة', 'معارة حالياً', 'تبادل الغرف', 'كتب للبيع'],
+          datasets: [{
+            label: 'العدد',
+            data: [total, Math.max(total - out, 0), out, (S.exchangeBooks || []).length, (S.shop || []).length],
+            backgroundColor: ['#12372A', '#2E7D32', '#D4AF37', '#436850', '#C70039']
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+  }, 100));
+}
+
+/* ---------- تسجيل الطالب ---------- */
+function checkStudentAuth() {
+  if (!currentUser || !currentUser.res) {
+    const u = currentUser || {};
+    return `<div class="gate-overlay">
+      <h2 style="color:var(--primary); border:none; font-size:18px; margin-bottom:8px;">🔒 تسجيل الدخول أولاً</h2>
+      <p style="color:var(--text-muted); font-size:12px; margin-bottom:14px;">
+        اختر إقامتك وأدخل معلوماتك الشخصية ورقم الواتساب للاستفادة من الخدمات.
+        <br><strong style="color:var(--danger);">تنبيه: رقم التسجيل يتكون من 8 أرقام.</strong>
+      </p>
+      <div class="row" style="max-width:400px; margin:0 auto; text-align:right;">
+        <label>الإقامة الجامعية
+          <select id="login_res">
+            <option value="">— اختر إقامتك —</option>
+            ${RESIDENCES.map(r => `<option ${u.res === r ? 'selected' : ''}>${r}</option>`).join('')}
+          </select>
+        </label>
+        <label>رقم التسجيل الجامعي (8 أرقام)
+          <input type="text" id="login_reg" placeholder="مثال: 12345678" maxlength="8" value="${esc(u.reg || '')}">
+        </label>
+        <label>الاسم واللقب كاملين
+          <input type="text" id="login_name" placeholder="اسمك الكامل..." value="${esc(u.name || '')}">
+        </label>
+        <label>رقم الغرفة بالإقامة
+          <input type="text" id="login_rm" placeholder="رقم الغرفة..." value="${esc(u.rm || '')}">
+        </label>
+        <label>رقم الواتساب
+          <input type="text" id="login_phone" placeholder="مثال: 0612345678" value="${esc(u.phone || '')}">
+        </label>
+      </div>
+      <div style="margin-top:14px;">
+        <button class="b" style="background:var(--gold); color:#12372A;" onclick="saveStudentAccount()">إنشاء الحساب والدخول 👤</button>
+      </div>
+    </div>`;
+  }
+  return null;
+}
+
+async function saveStudentAccount() {
+  const res = $('#login_res').value;
+  const reg = $('#login_reg').value.trim();
+  const name = $('#login_name').value.trim();
+  const rmNum = $('#login_rm').value.trim();
+  const phone = $('#login_phone').value.trim();
+
+  if (!res || !reg || !name || !rmNum || !phone) {
+    alert("❌ يرجى اختيار الإقامة وملء جميع الحقول.");
+    return;
+  }
+  if (!/^\d{8}$/.test(reg)) {
+    alert("❌ يجب أن يتكون رقم التسجيل الجامعي من 8 أرقام فقط.");
+    return;
+  }
+
+  currentUser = { reg, name, rm: rmNum, phone, res };
+  localStorage.setItem('mosque_student', JSON.stringify(currentUser));
+  await put('students', { id: 'st_' + reg, reg, n: name, rm: rmNum, phone, res, date: today() });
+  toast("تم إنشاء الحساب بنجاح!");
+  go('st_home');
+}
+
+function logoutStudent() { localStorage.removeItem('mosque_student'); currentUser = null; go('st_home'); }
+
+/* ---------- واجهات الطالب ---------- */
+function vStudentHome() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const isOpen = S.status && S.status.isOpen !== undefined ? S.status.isOpen : true;
+  const todayName = DAYS_LIST[new Date().getDay()];
+  const todaySupervisor = S.schedule && S.schedule[todayName] ? S.schedule[todayName] : 'غير محدد';
+
+  const myLoans = (S.loans || []).filter(l => l.reg === currentUser.reg && !l.r);
+  const overdueLoans = myLoans.filter(l => l.d && l.d < today());
+  const fb = S.featuredBook;
+  const winner = S.weeklyWinner;
+
+  return `
+  ${overdueLoans.length ? `
+  <div class="gentle-alert">
+    🌸 <b>تنبيه لطيف:</b> أخي ${esc(currentUser.name)}، لديك (${overdueLoans.length}) كتاب متأخر عن موعد الإرجاع. نرجو إرجاعه للمكتبة قريباً. 📖✨
+  </div>` : ''}
+
+  ${winner ? `
+  <div class="featured-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <h3 style="margin:0; color:#9c7814; font-size:15px;">🏆 الفائز في مسابقة الأسبوع:</h3>
+      <span class="badge-tag">بطل المسابقة</span>
+    </div>
+    <p style="margin:4px 0; font-size:14px; font-weight:bold; color:var(--primary);">🎉 الطالب: ${esc(winner.studentName)} (غرفة ${esc(winner.room)})</p>
+  </div>` : ''}
+
+  ${fb ? `
+  <div class="featured-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <h3 style="margin:0; color:#856404; font-size:15px;">⭐ كتاب الأسبوع المميز:</h3>
+      <span class="badge-tag">مختار للمطالعة</span>
+    </div>
+    <p style="margin:4px 0; font-size:14px; font-weight:bold; color:var(--primary);">📖 ${esc(fb.title)} <span style="font-weight:normal; font-size:12px; color:var(--text-muted);">(${esc(fb.author)})</span></p>
+    <p style="margin:0; font-size:12px; color:#555;">💡 ${esc(fb.desc)}</p>
+  </div>` : ''}
+
+  <div class="card card-hero">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <span class="status-indicator ${isOpen ? 'status-open' : 'status-closed'}">
+        <i class="light-dot ${isOpen ? 'dot-green' : 'dot-red'}"></i>
+        ${isOpen ? 'المكتبة مفتوحة 🟢' : 'المكتبة مغلقة 🔴'}
+      </span>
+      <div style="font-size:13px; font-weight:bold;">
+        المشرف المناوب (${todayName}): <mark style="padding:2px 8px; background:var(--gold); border-radius:4px; color:#12372A;">${esc(todaySupervisor)}</mark>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="background: #edf3ec; border-color: #b2c9b4;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="margin:0; color:var(--primary); font-size:16px;">أهلاً بك: ${esc(currentUser.name)} 🌸</h3>
+        <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">${esc(currentUser.res)}<br>رقم التسجيل: <b>${esc(currentUser.reg)}</b> | الغرفة: <b>${esc(currentUser.rm)}</b></p>
+      </div>
+      <button class="b s z" onclick="logoutStudent()">خروج</button>
+    </div>
+  </div>`;
+}
+
+function vStudentReflection() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const rf = S.weeklyReflection;
+  return `<div class="card">
+    <h2>✨ آية وحديث الأسبوع والمسابقة</h2>
+    ${rf ? `
+      <div class="reflection-card">
+        <p style="margin:0 0 6px; font-size:14px; font-weight:bold; color:var(--primary);">📌 الآية: ${esc(rf.quranVerse)}</p>
+        <p style="margin:0 0 8px; font-size:13px; font-weight:bold; color:var(--text-main);">📌 الحديث: ${esc(rf.hadith)}</p>
+        <p style="margin:0 0 10px; font-size:12px; color:#333;">💡 <b>الشرح:</b> ${esc(rf.explanation)}</p>
+        <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid #b2c9b4;">
+          <p style="margin:0 0 6px; font-weight:bold; color:var(--primary); font-size:13px;">⚖️ سؤال المسابقة الفقهية:</p>
+          <p style="margin:0 0 10px; font-size:12px; color:#444;"><b>${esc(rf.fiqhQuestion || 'لا يوجد سؤال مطروح حالياً.')}</b></p>
+          <label style="margin-bottom:8px;">إجابتك:
+            <textarea id="st_quiz_ans" placeholder="اكتب إجابتك هنا..."></textarea>
+          </label>
+          <button class="b" onclick="submitQuizAnswer()">إرسال الإجابة 📤</button>
+        </div>
+      </div>
+    ` : '<p class="em">لا توجد إضاءة إيمانية مضافة بعد.</p>'}
+  </div>`;
+}
+
+async function submitQuizAnswer() {
+  const answer = $('#st_quiz_ans').value.trim();
+  if (!answer) { alert("يرجى كتابة إجابتك أولاً"); return; }
+  await put('quizAnswers', {
+    id: uid(), studentName: currentUser.name, reg: currentUser.reg,
+    room: currentUser.rm, phone: currentUser.phone, answer, date: today()
+  });
+  alert("تم إرسال إجابتك بنجاح!");
+  go('st_reflection');
+}
+
+function vStudentExchange() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const items = S.exchangeBooks || [];
+  return `<div class="card">
+    <h2>🔄 تبادل الكتب بين الغرف</h2>
+    <div class="row" style="background:#f8faf8; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
+      <label>عنوان الكتاب<input type="text" id="eb_title" placeholder="اسم الكتاب..."></label>
+      <label>المؤلف<input type="text" id="eb_author" placeholder="المؤلف..."></label>
+      <label>نوع العرض<select id="eb_type"><option>إهداء مجاني</option><option>تبادل مؤقت</option></select></label>
+      <button class="b" onclick="addExchangeBook()">عرض الكتاب 📚</button>
+    </div>
+    <h3>الكتب المعروضة:</h3>
+    ${items.length ? `<div class="tw"><table><tr><th>الكتاب</th><th>المؤلف</th><th>النوع</th><th>الطالب</th><th>الغرفة</th><th>تواصل</th></tr>
+    ${items.map(i => `<tr><td><b>${esc(i.title)}</b></td><td>${esc(i.author)}</td><td><span class="badge-tag">${esc(i.type)}</span></td><td>${esc(i.studentName)}</td><td>غرفة ${esc(i.room)}</td><td><a href="https://wa.me/213${esc(i.phone).replace(/^0/, '')}" target="_blank" style="color:var(--success); font-weight:bold; text-decoration:none;">💬 واتساب</a></td></tr>`).join('')}
+    </table></div>` : '<p class="em">لا توجد كتب معروضة حالياً.</p>'}
+  </div>`;
+}
+
+async function addExchangeBook() {
+  const title = $('#eb_title').value.trim();
+  const author = $('#eb_author').value.trim();
+  const type = $('#eb_type').value;
+  if (!title) { alert("أدخل عنوان الكتاب"); return; }
+  await put('exchangeBooks', {
+    id: uid(), title, author, type,
+    studentName: currentUser.name, room: currentUser.rm, phone: currentUser.phone, date: today()
+  });
+  alert("تم إدراج الكتاب بنجاح!");
+  go('st_exchange');
+}
+
+/* --- تصفح الكتب مع تمييز المتوفر وغير المتوفر --- */
+let SF = { q: '', f: 'all', c: '' };
+
+function booksAreaHTML() {
+  let list = (S.books || []).slice();
+  const q = SF.q.trim().toLowerCase();
+  if (q) list = list.filter(b => (b.t || '').toLowerCase().includes(q) || (b.a || '').toLowerCase().includes(q));
+  if (SF.c) list = list.filter(b => b.c === SF.c);
+  if (SF.f === 'av') list = list.filter(b => status(b) === 'متاح');
+  if (SF.f === 'out') list = list.filter(b => status(b) !== 'متاح');
+
+  const chip = (k, label, cls) => `<button class="chip ${cls} ${SF.f === k ? 'on' : ''}" onclick="setF('${k}')">${label}</button>`;
+  return `
+    <div class="chips">
+      ${chip('all', 'الكل', '')}
+      ${chip('av', '✅ المتوفرة', 'av')}
+      ${chip('out', '⛔ غير المتوفرة (معارة)', 'out')}
+    </div>
+    ${list.length ? `<div class="tw"><table><tr><th>العنوان</th><th>المؤلف</th><th>التصنيف</th><th>الفرع</th><th>مكان الرف</th><th>الحالة</th></tr>
+    ${list.map(b => {
+      const ln = openLoan(b);
+      const av = !ln;
+      return `<tr class="${av ? 'row-av' : 'row-out'}"><td><b>${esc(b.t)}</b></td><td>${esc(b.a)}</td><td>${esc(dewLabel(b.c))}</td><td>${esc(b.br || '—')}</td><td><mark>${esc(b.s || 'غير محدد')}</mark></td>
+      <td>${av ? '<span class="tg ok">✅ متوفر</span>' : `<span class="tg bd">⛔ غير متوفر</span>${ln.d ? `<div style="font-size:10px; color:var(--text-muted); margin-top:2px;">يعود حوالي ${esc(ln.d)}</div>` : ''}`}</td></tr>`;
+    }).join('')}
+    </table></div>` : '<p class="em">لا توجد كتب مطابقة.</p>'}`;
+}
+function updateBooksArea() { const el = $('#bk_area'); if (el) el.innerHTML = booksAreaHTML(); }
+function setF(f) { SF.f = f; updateBooksArea(); }
+function setQ(v) { SF.q = v; updateBooksArea(); }
+function setC(v) { SF.c = v; updateBooksArea(); }
+
+function vStudentSearch() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const thoughts = S.bookThoughts || [];
+  const bp = getFile('booksPdf');
+
+  return `<div class="card">
+    <h2>🔍 تصفح الكتب وأماكن الرفوف</h2>
+    ${bp ? `<div class="pdf-box">📄 <b>قائمة الكتب المتوفرة (PDF)</b> — آخر تحديث: ${esc(bp.date)} &nbsp; <button class="b z" onclick="openPdf('booksPdf')">فتح القائمة</button></div>` : ''}
+    <div class="row">
+      <label style="flex:2 1 200px">بحث بالعنوان أو المؤلف<input type="text" id="bk_q" placeholder="ابحث..." value="${esc(SF.q)}" oninput="setQ(this.value)"></label>
+      <label>التصنيف (ديوي)
+        <select id="bk_c" onchange="setC(this.value)">
+          <option value="">كل التصنيفات</option>
+          ${DEWEY.map(d => `<option value="${d[0]}" ${SF.c === d[0] ? 'selected' : ''}>${d[0]} - ${d[1]}</option>`).join('')}
+        </select>
+      </label>
+    </div>
+    <div id="bk_area">${booksAreaHTML()}</div>
+  </div>
+
+  <div class="card">
+    <h2>✍️ زاوية خواطر القراء</h2>
+    <div class="row">
+      <label>اسم الكتاب<input type="text" id="th_book" placeholder="اسم الكتاب..."></label>
+      <label style="flex:2 1 200px">الخاطرة أو الاقتباس<textarea id="th_text" placeholder="اكتب فائدة أو اقتباس..."></textarea></label>
+      <button class="b" onclick="addBookThought()">نشر الخاطرة 🌟</button>
+    </div>
+    <h3 style="margin-top:14px;">الخواطر المنشورة:</h3>
+    ${thoughts.length ? thoughts.map(t => `
+      <div style="background:#f8faf8; border:1px solid var(--border); border-right:3px solid var(--gold); padding:10px; border-radius:8px; margin-bottom:8px;">
+        <div style="font-size:12px; color:var(--primary); font-weight:bold;">📖 كتاب: ${esc(t.bookTitle)} <span style="font-weight:normal; color:var(--text-muted);">(${esc(t.studentName)})</span></div>
+        <div style="font-size:12px; font-style:italic;">"${esc(t.thought)}"</div>
+      </div>
+    `).join('') : '<p class="em">لا توجد خواطر منشورة حتى الآن.</p>'}
+  </div>`;
+}
+
+async function addBookThought() {
+  const bookTitle = $('#th_book').value.trim();
+  const thought = $('#th_text').value.trim();
+  if (!bookTitle || !thought) { alert("أدخل اسم الكتاب والخاطرة"); return; }
+  await put('bookThoughts', {
+    id: uid(), bookTitle, thought,
+    studentName: currentUser.name, room: currentUser.rm, date: today()
+  });
+  alert("تم نشر خاطرتك بنجاح!");
+  go('st_search');
+}
+
+function vStudentShop() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const items = S.shop || [];
+  return `<div class="card"><h2>ركن شراء الكتب</h2>
+  ${items.length ? `<div class="tw"><table><tr><th>الكتاب</th><th>السعر</th><th>المتبقي</th><th>طلب</th></tr>
+  ${items.map(i => `<tr><td><b>${esc(i.title)}</b></td><td>${esc(i.price)} دج</td><td>${esc(i.qty)}</td><td><button class="b z" onclick="orderBook('${i.id}','${esc(i.title)}')">طلب وشراء</button></td></tr>`).join('')}
+  </table></div>` : '<p class="em">لا توجد كتب للبيع حالياً.</p>'}</div>`;
+}
+
+async function orderBook(bId, bTitle) {
+  const bk = S.shop.find(x => x.id === bId);
+  if (bk && +bk.qty > 0) {
+    await put('shopOrders', {
+      id: uid(), bookId: bId, bookTitle: bTitle,
+      studentName: currentUser.name, reg: currentUser.reg, room: currentUser.rm,
+      phone: currentUser.phone, res: currentUser.res, price: bk.price, date: today()
+    });
+    alert("تم تسجيل طلب الشراء بنجاح!");
+    go('st_shop');
+  }
+}
+
+function vStudentRules() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const f = getFile('rules');
+  return `<div class="card">
+    <h2>📜 النظام الداخلي للمكتبة</h2>
+    ${f ? `<div class="pdf-box">
+      <p style="margin:0 0 8px; font-size:13px;">النظام الداخلي متاح للاطلاع — آخر تحديث: <b>${esc(f.date)}</b></p>
+      <button class="b" onclick="openPdf('rules')">📖 قراءة النظام الداخلي (PDF)</button>
+    </div>` : '<p class="em">لم يتم نشر النظام الداخلي بعد.</p>'}
+  </div>`;
+}
+
+function vStudentProfile() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  const myLoans = (S.loans || []).filter(l => l.reg === currentUser.reg);
+  const totalRead = myLoans.filter(l => l.r).length;
+
+  let badgeTitle = "قارئ مبادر 🌱";
+  if (totalRead >= 5) badgeTitle = "باحث فقهي 🌟";
+  if (totalRead >= 10) badgeTitle = "نجم القراءة 🏆";
+
+  return `<div class="card">
+    <h2>ملف الطالب والأوسمة</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8faf8; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
+      <div>
+        <p style="margin:0 0 4px; font-size:13px;"><b>القارئ:</b> ${esc(currentUser.name)}</p>
+        <p style="margin:0 0 4px; font-size:12px; color:var(--text-muted);">${esc(currentUser.res)}</p>
+        <p style="margin:0; font-size:12px; color:var(--text-muted);">رقم التسجيل: <b>${esc(currentUser.reg)}</b> | الغرفة: <b>${esc(currentUser.rm)}</b></p>
+      </div>
+      <div style="text-align:center;"><span class="badge-tag">${badgeTitle}</span></div>
+    </div>
+    <h3>سجل إعاراتك:</h3>
+    ${myLoans.length ? `<div class="tw"><table><tr><th>الكتاب</th><th>تاريخ الإعارة</th><th>الإرجاع</th><th>الحالة</th></tr>
+    ${myLoans.map(l => {
+      const rem = calcRemainingDays(l.d);
+      return `<tr><td><b>${esc(bt(l.b))}</b></td><td>${esc(l.o)}</td><td>${esc(l.d)}</td><td><mark style="background:${l.r ? '#edf7ed' : (rem.isLate ? '#fdeded' : '#edf7ed')}; color:${l.r ? '#2e7d32' : (rem.isLate ? '#c70039' : '#2e7d32')}; font-weight:bold; padding:2px 6px; border-radius:4px;">${l.r ? 'تم الإرجاع ✓' : rem.text}</mark></td></tr>`;
+    }).join('')}
+    </table></div>` : '<p class="em">لا توجد إعارات مسجلة.</p>'}
+  </div>`;
+}
+
+function vStudentWish() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  return `<div class="card"><h2>اقترح كتاباً جديداً للمكتبة</h2>
+  <div class="row">
+    <label>عنوان الكتاب المطلوب<input type="text" id="sw_t" placeholder="اسم الكتاب..."></label>
+    <button class="b" onclick="addWish()">إرسال المقترح</button>
+  </div></div>`;
+}
+
+async function addWish() {
+  const title = $('#sw_t').value.trim();
+  if (!title) return;
+  await put('wishes', { id: uid(), title, student: currentUser.name, phone: currentUser.phone, res: currentUser.res, date: today() });
+  alert("تم إرسال المقترح بنجاح!");
+  go('st_home');
+}
+
+function vStudentReport() {
+  const gate = checkStudentAuth();
+  if (gate) return gate;
+
+  return `<div class="card" style="border:1.5px dashed var(--danger);">
+    <h2 style="color:var(--danger);">🔒 إبلاغ سري مجهول</h2>
+    <div class="row">
+      <label>نوع الملاحظة<select id="sr_t"><option>تعامل غير لائق</option><option>تقصير في أوقات الفتح</option><option>تحيز في المعاملة</option></select></label>
+      <label style="flex:2 1 180px">التفاصيل<textarea id="sr_m" placeholder="اكتب التفاصيل بسرية..."></textarea></label>
+    </div>
+    <div style="margin-top:8px;"><button class="b" style="background:var(--danger);" onclick="sendAnonReport()">إرسال البلاغ بسرية 🛡️</button></div>
+  </div>`;
+}
+
+async function sendAnonReport() {
+  const msg = $('#sr_m').value.trim();
+  if (!msg) return;
+  await put('reports', { id: uid(), type: $('#sr_t').value, message: msg, date: today() });
+  alert("تم إرسال بلاغك بنجاح.");
+  go('st_home');
+}
+
+/* --- واجهات المشرفين --- */
+
+function vAdminDash() {
+  renderCharts();
+  const total = (S.books || []).length;
+  const out = (S.books || []).filter(b => status(b) !== 'متاح').length;
+  const av = total - out;
+  const pct = total ? Math.round(av / total * 100) : 0;
+  return `<div class="card">
+    <h2>📊 لوحة الإحصائيات العامة للمشرفين</h2>
+    <div class="kp">
+      <div><b>${total}</b><span>إجمالي الكتب</span></div>
+      <div><b>${av}</b><span>كتب متوفرة</span></div>
+      <div><b>${out}</b><span>معار حالياً</span></div>
+      <div><b>${pct}%</b><span>نسبة وجود الكتب</span></div>
+      <div><b>${(S.students || []).length}</b><span>الطلاب</span></div>
+      <div><b>${(S.quizAnswers || []).length}</b><span>إجابات المسابقة</span></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-box"><h3>توزيع التصنيفات (ديوي)</h3><canvas id="catChart"></canvas></div>
+      <div class="chart-box"><h3>مؤشرات الحركة</h3><canvas id="mainChart"></canvas></div>
+    </div>
+  </div>`;
+}
+
+function vAdminSchedule() {
+  const sch = S.schedule || {};
+  const st = S.status || { isOpen: true };
+  const fb = S.featuredBook || {};
+  const rf = S.weeklyReflection || {};
+  return `<div class="card">
+    <h2>✨ إدارة الإضاءة والمسابقة الأسبوعية</h2>
+    <div class="row">
+      <label style="flex:2 1 200px">الآية الكريمة<textarea id="rf_q">${esc(rf.quranVerse || '')}</textarea></label>
+      <label style="flex:2 1 200px">الحديث الشريف<textarea id="rf_h">${esc(rf.hadith || '')}</textarea></label>
+      <label style="flex:2 1 200px">الشرح والتدبر<textarea id="rf_e">${esc(rf.explanation || '')}</textarea></label>
+      <label style="flex:2 1 200px">سؤال المسابقة الفقهية<textarea id="rf_f">${esc(rf.fiqhQuestion || '')}</textarea></label>
+      <button class="b" onclick="saveWeeklyReflection()">حفظ ونشر ✨</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⭐ كتاب الأسبوع المميز</h2>
+    <div class="row">
+      <label>عنوان الكتاب<input type="text" id="fb_title" value="${esc(fb.title || '')}"></label>
+      <label>اسم المؤلف<input type="text" id="fb_author" value="${esc(fb.author || '')}"></label>
+      <label style="flex:2 1 200px">نبذة قصيرة<input type="text" id="fb_desc" value="${esc(fb.desc || '')}"></label>
+      <button class="b" onclick="saveFeaturedBook()">حفظ الكتاب ⭐</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔴/🟢 حالة الفتح المباشرة</h2>
+    <div class="row">
+      <label>حالة المسجد
+        <select id="as_open">
+          <option value="true" ${st.isOpen ? 'selected' : ''}>مفتوحة 🟢</option>
+          <option value="false" ${!st.isOpen ? 'selected' : ''}>مغلقة 🔴</option>
+        </select>
+      </label>
+      <button class="b" onclick="saveAdminStatus()">تحديث الحالة</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✏️ تعديل جدول المشرفين والمداومات</h2>
+    <div class="row">
+      ${DAYS_LIST.map(d => `<label>${d}<input type="text" id="sch_${d}" value="${esc(sch[d] || '')}"></label>`).join('')}
+    </div>
+    <div style="margin-top:10px;"><button class="b" onclick="saveAdminSchedule()">حفظ الجدول 💾</button></div>
+  </div>`;
+}
+
+function vAdminQuiz() {
+  const answers = S.quizAnswers || [];
+  const winner = S.weeklyWinner;
+  return `<div class="card">
+    <h2>🏆 إجابات المسابقة الأسبوعية وتتويج الفائز</h2>
+    ${winner ? `
+      <div style="background:#fff9e6; border:1px solid var(--gold); padding:10px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <div><b>الفائز الحالي:</b> ${esc(winner.studentName)} (غرفة ${esc(winner.room)})</div>
+        <button class="b d z" onclick="removeWinner()">إلغاء</button>
+      </div>` : ''}
+    ${answers.length ? `<div class="tw"><table><tr><th>التاريخ</th><th>الطالب</th><th>الغرفة</th><th>الإجابة</th><th>التتويج</th></tr>
+    ${answers.map(a => `<tr><td>${esc(a.date)}</td><td><b>${esc(a.studentName)}</b></td><td>غرفة ${esc(a.room)}</td><td style="white-space:normal; max-width:200px;">${esc(a.answer)}</td><td><button class="b z" style="background:var(--gold); color:#12372A;" onclick="setWeeklyWinner('${esc(a.studentName)}','${esc(a.room)}','${esc(a.answer)}')">تتويج 🏆</button> <button class="b d z" onclick="rm('quizAnswers','${a.id}')">حذف</button></td></tr>`).join('')}
+    </table></div>` : '<p class="em">لا توجد إجابات مرسلة حتى الآن.</p>'}
+  </div>`;
+}
+
+async function setWeeklyWinner(studentName, room, answer) {
+  S.weeklyWinner = { id: 'current', studentName, room, answer, date: today() };
+  saveLocalState();
+  if (db) { try { await db.collection('weeklyWinner').doc('current').set(S.weeklyWinner); } catch (e) {} }
+  toast("تم تتويج الفائز بنجاح!");
+  go('ad_quiz');
+}
+
+async function removeWinner() {
+  S.weeklyWinner = null;
+  saveLocalState();
+  if (db) { try { await db.collection('weeklyWinner').doc('current').delete(); } catch (e) {} }
+  toast("تمت إزالة الفائز");
+  go('ad_quiz');
+}
+
+async function saveWeeklyReflection() {
+  S.weeklyReflection = { id: 'current', quranVerse: $('#rf_q').value.trim(), hadith: $('#rf_h').value.trim(), explanation: $('#rf_e').value.trim(), fiqhQuestion: $('#rf_f').value.trim() };
+  saveLocalState();
+  if (db) { try { await db.collection('weeklyReflection').doc('current').set(S.weeklyReflection); } catch (e) {} }
+  toast("تم نشر الإضاءة والمسابقة!");
+  go('ad_schedule');
+}
+
+async function saveFeaturedBook() {
+  S.featuredBook = { id: 'current', title: $('#fb_title').value.trim(), author: $('#fb_author').value.trim(), desc: $('#fb_desc').value.trim() };
+  saveLocalState();
+  if (db) { try { await db.collection('featuredBook').doc('current').set(S.featuredBook); } catch (e) {} }
+  toast("تم تحديث كتاب الأسبوع!");
+  go('ad_schedule');
+}
+
+async function saveAdminSchedule() {
+  let newSch = {};
+  DAYS_LIST.forEach(d => { newSch[d] = $('#sch_' + d).value.trim(); });
+  S.schedule = newSch;
+  saveLocalState();
+  if (db) { try { await db.collection('schedule').doc('weekly').set(newSch); } catch (e) {} }
+  toast("تم حفظ جدول المداومات!");
+  go('ad_schedule');
+}
+
+async function saveAdminStatus() {
+  S.status = { id: 'main', isOpen: $('#as_open').value === 'true' };
+  saveLocalState();
+  if (db) { try { await db.collection('status').doc('main').set(S.status); } catch (e) {} }
+  toast("تم تحديث حالة الفتح!");
+  go('ad_schedule');
+}
+
+function vAdminBooks() {
+  return `<div class="card"><h2>إضافة كتاب جديد</h2><div class="row">
+  <label>العنوان<input type="text" id="ab_t" placeholder="عنوان الكتاب..."></label>
+  <label>المؤلف<input type="text" id="ab_a" placeholder="المؤلف..."></label>
+  <label>التصنيف (ديوي)<select id="ab_c" onchange="refreshBranchSelect('ab_c','ab_br')">${DEWEY.map(d => `<option value="${d[0]}" ${d[0] === '200' ? 'selected' : ''}>${d[0]} - ${d[1]}</option>`).join('')}</select></label>
+  <label>الفرع<select id="ab_br">${branchOptions('200', '')}</select></label>
+  <label>الرف (المكان)<input type="text" id="ab_s" placeholder="مثال: الرف 2"></label>
+  <button class="b" onclick="addAdminBook()">إضافة الكتاب</button>
+  </div>
+  <p class="em">💡 لإضافة فرع جديد غير موجود في القائمة: تبويب «🌿 فروع التصنيف». ولرفع قائمة الكتب بملف PDF: تبويب «📄 ملفات PDF».</p></div>
+  <div class="card"><h2>فهرس الكتب المسجلة</h2>
+  <div class="tw"><table><tr><th>العنوان</th><th>المؤلف</th><th>التصنيف</th><th>الفرع</th><th>الرف</th><th>الحالة</th><th>إجراء</th></tr>
+  ${(S.books || []).map(b => `<tr><td><b>${esc(b.t)}</b></td><td>${esc(b.a)}</td><td>${esc(dewLabel(b.c))}</td><td>${esc(b.br || '—')}</td><td>${esc(b.s)}</td><td><span class="tg ${status(b) === 'متاح' ? 'ok' : 'bd'}">${status(b)}</span></td><td><button class="b d z" onclick="rm('books','${b.id}')">حذف</button></td></tr>`).join('')}
+  </table></div></div>`;
+}
+
+async function addAdminBook() {
+  const t = $('#ab_t').value.trim();
+  if (!t) { alert("يرجى كتابة عنوان الكتاب"); return; }
+  await put('books', { id: uid(), t, a: $('#ab_a').value.trim(), c: $('#ab_c').value, br: $('#ab_br').value, s: $('#ab_s').value.trim() });
+  toast("تمت إضافة الكتاب!"); go('ad_books');
+}
+
+/* --- فروع التصنيف (إضافة يدوية) --- */
+function vAdminBranches() {
+  return `<div class="card"><h2>🌿 إضافة فرع جديد يدوياً</h2>
+  <div class="row">
+    <label>الصنف الرئيسي (ديوي)<select id="br_parent">${DEWEY.map(d => `<option value="${d[0]}" ${d[0] === '200' ? 'selected' : ''}>${d[0]} - ${d[1]}</option>`).join('')}</select></label>
+    <label style="flex:2 1 200px">اسم الفرع<input type="text" id="br_name" placeholder="مثال: 245 فقه النوازل" onkeydown="if(event.key==='Enter')addBranch()"></label>
+    <button class="b" onclick="addBranch()">إضافة الفرع</button>
+  </div></div>
+  <div class="card"><h2>الأصناف وفروعها</h2>
+  ${DEWEY.map(d => {
+    const def = DEFAULT_BRANCHES[d[0]] || [];
+    const cust = (S.branches || []).filter(b => b.parent === d[0]);
+    return `<div style="margin-bottom:12px;">
+      <h3 style="margin:0 0 4px; color:var(--primary);">${d[0]} - ${d[1]}</h3>
+      ${def.map(n => `<span class="chip-tag">${esc(n)}</span>`).join('')}
+      ${cust.map(b => `<span class="chip-tag custom">${esc(b.name)} <button title="حذف" onclick="rm('branches','${b.id}')">✕</button></span>`).join('')}
+      ${!def.length && !cust.length ? '<span class="em">لا فروع</span>' : ''}
+    </div>`;
+  }).join('')}
+  <p class="em">الفروع الذهبية هي التي أضفتها يدوياً ويمكن حذفها.</p>
+  </div>`;
+}
+
+async function addBranch() {
+  const parent = $('#br_parent').value;
+  const name = $('#br_name').value.trim();
+  if (!name) { alert("اكتب اسم الفرع"); return; }
+  if (getBranches(parent).includes(name)) { alert("هذا الفرع موجود مسبقاً"); return; }
+  await put('branches', { id: uid(), parent, name });
+  toast("تمت إضافة الفرع!");
+}
+
+/* --- ملفات PDF (قائمة الكتب + النظام الداخلي) --- */
+function pdfCard(key, title, desc, inputId) {
+  const f = getFile(key);
+  return `<div class="card"><h2>${title}</h2>
+    <p class="em">${desc}</p>
+    ${f ? `<div class="pdf-box">الملف الحالي: <b>${esc(f.name)}</b> — رُفع بتاريخ ${esc(f.date)}<br>
+      <button class="b z" onclick="openPdf('${key}')">فتح</button>
+      <button class="b d z" onclick="deletePdf('${key}')">حذف</button></div>` : '<p class="em">لم يُرفع ملف بعد.</p>'}
+    <div class="row">
+      <label>اختر ملف PDF<input type="file" id="${inputId}" accept="application/pdf,.pdf"></label>
+      <button class="b" onclick="uploadPdf('${key}','${inputId}')">رفع ونشر 📤</button>
+    </div>
+  </div>`;
+}
+function vAdminFiles() {
+  return pdfCard('booksPdf', '📄 قائمة الكتب المتوفرة (PDF)', 'ارفع ملف PDF بالكتب المتوفرة؛ سيظهر للطلاب في «تصفح الكتب» وسيصلهم إشعار عند فتح المكتبة.', 'pdf_books')
+       + pdfCard('rules', '📜 النظام الداخلي (PDF)', 'ارفع النظام الداخلي للمكتبة؛ سيظهر للطلاب في تبويب «النظام الداخلي» مع إشعار عند أول دخول.', 'pdf_rules');
+}
+
+function vAdminLoans() {
+  const av = (S.books || []).filter(b => status(b) === 'متاح'), op = (S.loans || []).filter(l => !l.r);
+  return `<div class="card"><h2>تسجيل إعارة جديدة (10 أيام)</h2><div class="row">
+  <label style="flex:2 1 180px">اختر الكتاب المتاح<select id="al_b">${av.map(b => `<option value="${b.id}">${esc(b.t)}</option>`).join('')}</select></label>
+  <label>رقم تسجيل الطالب<input type="text" id="al_reg" placeholder="رقم التسجيل..."></label>
+  <label>اسم الطالب المستعير<input type="text" id="al_n" placeholder="الاسم..."></label>
+  <label>رقم الغرفة<input type="text" id="al_r" placeholder="الغرفة..."></label>
+  <label>رقم الواتساب<input type="text" id="al_phone" placeholder="الهاتف..."></label>
+  <label>تاريخ الإرجاع<input type="date" id="al_due" value="${addD(today(), 10)}"></label>
+  <button class="b" onclick="addAdminLoan()">تسجيل الإعارة</button>
+  </div></div>
+  <div class="card"><h2>قائمة الكتب المعارة حالياً</h2>
+  ${op.length ? `<div class="tw"><table><tr><th>الكتاب</th><th>المستعير</th><th>رقم التسجيل</th><th>الغرفة</th><th>الواتساب</th><th>الإرجاع</th><th>العد التنازلي</th><th>إجراء</th></tr>
+  ${op.map(l => {
+    const rem = calcRemainingDays(l.d);
+    return `<tr><td><b>${esc(bt(l.b))}</b></td><td>${esc(l.n)}</td><td>${esc(l.reg)}</td><td>${esc(l.rm)}</td><td>${esc(l.phone || 'غير متوفر')}</td><td>${esc(l.d || 'غير محدد')}</td><td><mark style="background:${rem.isLate ? '#fdeded' : '#edf7ed'}; color:${rem.isLate ? '#c70039' : '#2e7d32'}; font-weight:bold; padding:2px 6px; border-radius:4px;">${rem.text}</mark></td><td><button class="b z" onclick="retLoan('${l.id}')">تسجيل الإرجاع</button></td></tr>`;
+  }).join('')}
+  </table></div>` : '<p class="em">لا توجد إعارات مسجلة حالياً.</p>'}
+  </div>`;
+}
+
+async function addAdminLoan() {
+  const b = $('#al_b').value, n = $('#al_n').value.trim(), reg = $('#al_reg').value.trim(), rmNum = $('#al_r').value.trim(), phone = $('#al_phone').value.trim(), dueDate = $('#al_due').value;
+  if (!b || !n || !reg || !dueDate) { alert("أدخل البيانات المطلوبة مع تاريخ الإرجاع"); return; }
+  await put('loans', { id: uid(), b, n, reg, rm: rmNum, phone, o: today(), d: dueDate, r: null });
+  toast("تم تسجيل الإعارة بنجاح!"); go('ad_loans');
+}
+
+async function retLoan(id) {
+  const l = (S.loans || []).find(x => x.id === id);
+  if (l) {
+    await put('loans', { ...l, r: today() });
+    toast("تم تسجيل الإرجاع!");
+  }
+  go('ad_loans');
+}
+
+function vAdminStudents() {
+  const students = S.students || [];
+  return `<div class="card">
+    <h2>👥 قائمة الطلاب المسجلين</h2>
+    ${students.length ? `<div class="tw"><table><tr><th>رقم التسجيل</th><th>الاسم</th><th>الإقامة</th><th>الغرفة</th><th>الواتساب</th><th>تاريخ التسجيل</th><th>إجراء</th></tr>
+    ${students.map(st => `<tr><td><b>${esc(st.reg)}</b></td><td>${esc(st.n)}</td><td>${esc(st.res || '—')}</td><td>غرفة ${esc(st.rm)}</td><td><a href="https://wa.me/213${esc(st.phone).replace(/^0/, '')}" target="_blank" style="color:var(--success); font-weight:bold; text-decoration:none;">💬 ${esc(st.phone)}</a></td><td>${esc(st.date || 'اليوم')}</td><td><button class="b z" onclick="quickLoanFromStudent('${esc(st.reg)}','${esc(st.n)}','${esc(st.rm)}','${esc(st.phone)}')">تعبئة الإعارة ⚡</button> <button class="b d z" onclick="rm('students','${st.id}')">حذف</button></td></tr>`).join('')}
+    </table></div>` : '<p class="em">لا توجد سجلات طلاب مسجلين.</p>'}
+  </div>`;
+}
+
+function quickLoanFromStudent(reg, name, room, phone) {
+  go('ad_loans');
+  setTimeout(() => {
+    if ($('#al_reg')) $('#al_reg').value = reg;
+    if ($('#al_n')) $('#al_n').value = name;
+    if ($('#al_r')) $('#al_r').value = room;
+    if ($('#al_phone')) $('#al_phone').value = phone;
+    toast("تمت تعبئة بيانات الطالب!");
+  }, 200);
+}
+
+function vAdminShopOrders() {
+  const orders = S.shopOrders || [];
+  return `<div class="card">
+    <h2>🛍️ طلبات الشراء الواردة</h2>
+    ${orders.length ? `<div class="tw"><table><tr><th>التاريخ</th><th>الكتاب</th><th>الطالب</th><th>الإقامة</th><th>رقم التسجيل</th><th>الغرفة</th><th>واتساب</th><th>السعر</th><th>إجراء</th></tr>
+    ${orders.map(o => `<tr><td>${esc(o.date)}</td><td><b>${esc(o.bookTitle)}</b></td><td>${esc(o.studentName)}</td><td>${esc(o.res || '—')}</td><td>${esc(o.reg)}</td><td>غرفة ${esc(o.room)}</td><td><a href="https://wa.me/213${esc(o.phone).replace(/^0/, '')}" target="_blank" style="color:var(--success); font-weight:bold; text-decoration:none;">💬 ${esc(o.phone)}</a></td><td>${esc(o.price)} دج</td><td><button class="b d z" onclick="rm('shopOrders','${o.id}')">مسح</button></td></tr>`).join('')}
+    </table></div>` : '<p class="em">لا توجد طلبات شراء حالياً.</p>'}
+  </div>`;
+}
+
+function vAdminExchange() {
+  const items = S.exchangeBooks || [];
+  return `<div class="card">
+    <h2>🔄 متابعة تبادل الكتب بين الغرف</h2>
+    ${items.length ? `<div class="tw"><table><tr><th>الكتاب</th><th>المؤلف</th><th>النوع</th><th>الطالب</th><th>الغرفة</th><th>واتساب</th><th>إجراء</th></tr>
+    ${items.map(i => `<tr><td><b>${esc(i.title)}</b></td><td>${esc(i.author)}</td><td>${esc(i.type)}</td><td>${esc(i.studentName)}</td><td>غرفة ${esc(i.room)}</td><td>${esc(i.phone)}</td><td><button class="b d z" onclick="rm('exchangeBooks','${i.id}')">حذف</button></td></tr>`).join('')}
+    </table></div>` : '<p class="em">لا توجد كتب معروضة للتبادل.</p>'}
+  </div>`;
+}
+
+function vAdminShop() {
+  const items = S.shop || [];
+  return `<div class="card"><h2>إدارة ركن البيع</h2><div class="row">
+  <label>عنوان الكتاب<input type="text" id="ash_t" placeholder="اسم الكتاب..."></label>
+  <label>السعر (دج)<input type="number" id="ash_p" placeholder="مثال: 300"></label>
+  <label>الكمية<input type="number" id="ash_q" value="10"></label>
+  <button class="b" onclick="addAdminShop()">إضافة للبيع</button>
+  </div></div>
+  <div class="card"><h2>الكتب المعروضة للبيع</h2>
+  ${items.length ? `<div class="tw"><table><tr><th>العنوان</th><th>السعر</th><th>الكمية</th><th>إجراء</th></tr>
+  ${items.map(i => `<tr><td><b>${esc(i.title)}</b></td><td>${esc(i.price)} دج</td><td>${esc(i.qty)}</td><td><button class="b d z" onclick="rm('shop','${i.id}')">حذف</button></td></tr>`).join('')}
+  </table></div>` : '<p class="em">لا توجد كتب للبيع.</p>'}
+  </div>`;
+}
+
+async function addAdminShop() {
+  const t = $('#ash_t').value.trim(), p = $('#ash_p').value;
+  if (!t || !p) { alert("اكتب اسم الكتاب والسعر"); return; }
+  await put('shop', { id: uid(), title: t, price: p, qty: +$('#ash_q').value || 1 });
+  toast("تمت إضافة الكتاب للبيع!"); go('ad_shop');
+}
+
+function vAdminMaint() {
+  const list = S.maintenance || [];
+  return `<div class="card"><h2>سجل صيانة الكتب والترميم</h2><div class="row">
+  <label>اختر الكتاب المتضرر<select id="am_b">${(S.books || []).map(b => `<option value="${b.id}">${esc(b.t)}</option>`).join('')}</select></label>
+  <label>نوع الصيانة<select id="am_t"><option>ترميم غلاف وتمزق</option><option>تجليد كامل</option><option>نقص صفحات</option></select></label>
+  <label style="flex:2 1 180px">ملاحظات<input type="text" id="am_n" placeholder="مثال: تمزق الصفحات الأخيرة..."></label>
+  <button class="b" onclick="addAdminMaint()">تسجيل صيانة</button>
+  </div></div>
+  <div class="card"><h2>الكتب قيد الصيانة</h2>
+  ${list.length ? `<div class="tw"><table><tr><th>التاريخ</th><th>الكتاب</th><th>نوع الصيانة</th><th>الملاحظات</th><th>إجراء</th></tr>
+  ${list.map(m => `<tr><td>${esc(m.date)}</td><td><b>${esc(bt(m.b))}</b></td><td>${esc(m.type)}</td><td>${esc(m.notes)}</td><td><button class="b d z" onclick="rm('maintenance','${m.id}')">حذف</button></td></tr>`).join('')}
+  </table></div>` : '<p class="em">لا توجد كتب قيد الصيانة حالياً.</p>'}
+  </div>`;
+}
+
+async function addAdminMaint() {
+  const b = $('#am_b').value, t = $('#am_t').value, n = $('#am_n').value.trim();
+  if (!b) return;
+  await put('maintenance', { id: uid(), b, type: t, notes: n, date: today() });
+  toast("تم تسجيل الصيانة!"); go('ad_maint');
+}
+
+function vAdminReports() {
+  const reps = S.reports || [];
+  return `<div class="card"><h2>البلاغات السرية المرفوعة من الطلاب</h2>
+  ${reps.length ? `<div class="tw"><table><tr><th>التاريخ</th><th>التصنيف</th><th>التفاصيل المرفوعة</th><th>إجراء</th></tr>
+  ${reps.map(r => `<tr><td>${esc(r.date)}</td><td><b>${esc(r.type)}</b></td><td>${esc(r.message)}</td><td><button class="b z" onclick="rm('reports','${r.id}')">مسح</button></td></tr>`).join('')}
+  </table></div>` : '<p class="em">لا توجد بلاغات مسجلة.</p>'}
+  </div>`;
+}
+
+const VIEWS = {
+  st_home: vStudentHome, st_reflection: vStudentReflection, st_exchange: vStudentExchange, st_search: vStudentSearch,
+  st_shop: vStudentShop, st_rules: vStudentRules, st_profile: vStudentProfile, st_wish: vStudentWish, st_report: vStudentReport,
+  ad_dash: vAdminDash, ad_schedule: vAdminSchedule, ad_quiz: vAdminQuiz, ad_books: vAdminBooks, ad_branches: vAdminBranches,
+  ad_files: vAdminFiles, ad_loans: vAdminLoans, ad_students: vAdminStudents, ad_shoporders: vAdminShopOrders,
+  ad_exchange: vAdminExchange, ad_shop: vAdminShop, ad_maint: vAdminMaint, ad_reports: vAdminReports
+};
+
+function updateHeader() {
+  const el = $('#hdrSub');
+  if (!el) return;
+  el.textContent = (currentMode === 'student' && currentUser && currentUser.res) ? currentUser.res : 'الإقامات الجامعية';
+}
+
+function renderView(t) {
+  T = t;
+  const tabsList = currentMode === 'student' ? STUDENT_TABS : ADMIN_TABS;
+  const nv = $('#nv');
+  const viewEl = $('#v');
+  if (nv) nv.innerHTML = tabsList.map(x => `<button class="${x[0] === t ? 'on' : ''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
+  if (viewEl) viewEl.innerHTML = VIEWS[t] ? VIEWS[t]() : '';
+}
+
+function go(t) {
+  renderView(t);
+  updateHeader();
+  checkNotices();
+}
+
+/* ---------- مشهد الافتتاح ---------- */
+let introLit = false;
+function buildShelves() {
+  const cols = ['#5c1a1a', '#12372A', '#7a5a14', '#1f3a5f', '#4a2c5a', '#6b3a1d', '#2e5d4a', '#8a6d1f', '#3b2a1a', '#7b2d2d'];
+  ['shL', 'shR'].forEach(id => {
+    const el = $('#' + id);
+    let h = '';
+    for (let r = 0; r < 6; r++) {
+      h += '<div class="sr">';
+      for (let i = 0; i < 16; i++) {
+        h += `<span class="bk" style="width:${7 + Math.floor(Math.random() * 9)}px;height:${48 + Math.floor(Math.random() * 46)}%;background:${cols[Math.floor(Math.random() * cols.length)]}"></span>`;
+      }
+      h += '</div>';
+    }
+    el.innerHTML = h;
+  });
+  let d = '';
+  for (let i = 0; i < 26; i++) {
+    d += `<i style="left:${Math.random() * 100}%;top:${50 + Math.random() * 50}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 10}s"></i>`;
+  }
+  $('#inDust').innerHTML = d;
+}
+function introClick() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.value = 180;
+    g.gain.setValueAtTime(0.08, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.09);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.1);
+  } catch (e) {}
+}
+function showIntro() {
+  const el = $('#intro');
+  if (!el) return;
+  buildShelves();
+  el.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+let spokenOnce = false;
+function speakWelcome() {
+  const ss = window.speechSynthesis;
+  const note = $('#inVoiceNote');
+  if (!ss || typeof SpeechSynthesisUtterance === 'undefined') {
+    if (note) { note.textContent = 'متصفحك لا يدعم النطق الصوتي'; note.style.display = 'block'; }
+    return;
+  }
+  const go = () => {
+    const voices = ss.getVoices ? ss.getVoices() : [];
+    const v = voices.find(x => /^ar/i.test(x.lang)) || voices.find(x => /arab/i.test(x.name));
+    if (note) {
+      if (voices.length && !v) { note.textContent = 'لا يوجد صوت عربي في جهازك — فعّل Google TTS مع اللغة العربية من إعدادات الهاتف'; note.style.display = 'block'; }
+      else note.style.display = 'none';
+    }
+    const mk = (t, rate) => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ar-SA'; if (v) u.voice = v;
+      u.rate = rate; u.pitch = 1; u.volume = 1;
+      return u;
+    };
+    try { if (ss.speaking || ss.pending) ss.cancel(); if (ss.paused) ss.resume(); } catch (e) {}
+    ss.speak(mk('مرحبًا بك في مكتبة مسجد سعيد بن المسيّب', 0.9));
+    ss.speak(mk('وَقُل رَّبِّ زِدْنِي عِلْمًا', 0.8));
+  };
+  go();
+  if (!spokenOnce && ss.getVoices && !ss.getVoices().length) {
+    spokenOnce = true;
+    ss.onvoiceschanged = () => { ss.onvoiceschanged = null; go(); };
+  }
+}
+function lightLamp() {
+  if (introLit) return;
+  introLit = true;
+  $('#intro').classList.add('lit');
+  introClick();
+  speakWelcome();
+  const lamp = $('#inLamp');
+  lamp.classList.add('pull');
+  setTimeout(() => lamp.classList.remove('pull'), 160);
+  setTimeout(() => lamp.classList.add('on'), 120);
+  $('#inHint').style.display = 'none';
+  $('#inDust').classList.add('on');
+  const intro = $('#intro');
+  const maxR = Math.max(window.innerWidth, window.innerHeight) * 1.15;
+  const t0 = performance.now(), dur = 2400;
+  (function step(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    intro.querySelector('#inDark').style.setProperty('--r', (e * maxR) + 'px');
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+  setTimeout(() => $('#inTitle').classList.add('show'), 1000);
+  setTimeout(() => $('#inEnter').classList.add('show'), 2000);
+}
+function enterLibrary() {
+  introClick();
+  $('#inEnter').classList.remove('show');
+  $('#inGate').classList.add('open');
+  setTimeout(() => $('#intro').classList.add('fade'), 1000);
+  setTimeout(endIntro, 2100);
+}
+function skipIntro() { endIntro(); }
+function endIntro() {
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  const el = $('#intro');
+  if (el) el.style.display = 'none';
+  document.body.style.overflow = '';
+  try { sessionStorage.setItem('intro_done', '1'); } catch (e) {}
+}
+
+function init() {
+  let seen = false;
+  try { seen = sessionStorage.getItem('intro_done') === '1'; } catch (e) {}
+  if ((!currentUser || !currentUser.res) && !seen) showIntro();
+  go('st_home');
+  if (db) {
+    ['books', 'shop', 'loans', 'students', 'reports', 'schedule', 'status', 'wishes', 'maintenance', 'shopOrders', 'exchangeBooks', 'bookThoughts', 'quizAnswers', 'weeklyWinner', 'featuredBook', 'weeklyReflection', 'branches', 'files'].forEach(col => {
+      try {
+        db.collection(col).onSnapshot(snapshot => {
+          let ds = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+          if (col === 'status') { const m = ds.find(d => d.id === 'main'); if (m) S.status = m; }
+          else if (col === 'schedule') { const schDoc = ds.find(d => d.id === 'weekly'); if (schDoc) S.schedule = schDoc; }
+          else if (col === 'featuredBook') { const fbDoc = ds.find(d => d.id === 'current'); if (fbDoc) S.featuredBook = fbDoc; }
+          else if (col === 'weeklyReflection') { const rfDoc = ds.find(d => d.id === 'current'); if (rfDoc) S.weeklyReflection = rfDoc; }
+          else if (col === 'weeklyWinner') { const wDoc = ds.find(d => d.id === 'current'); if (wDoc) S.weeklyWinner = wDoc; else S.weeklyWinner = null; }
+          else if (col === 'files' || col === 'branches') { S[col] = ds; }
+          else if (ds.length > 0) { S[col] = ds; }
+          if (col === 'books') normalizeBooks();
+          saveLocalState();
+          if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) go(T);
+          else checkNotices();
+        });
+      } catch (e) {}
+    });
+  }
+}
+
+window.addEventListener('error', e => {
+  try {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;z-index:999;left:8px;right:8px;bottom:8px;background:#C70039;color:#fff;padding:8px 12px;border-radius:8px;font:12px sans-serif;direction:ltr';
+    d.textContent = 'Error: ' + (e.message || '') + ' @' + (e.lineno || '');
+    document.body.appendChild(d);
+  } catch (_) {}
+});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+</script>
+</body>
+</html>
